@@ -175,6 +175,29 @@ list.files(
    pull(1) %>% 
    cat(sep="\n")
 
+## ----results='hide'-----------------------------------------------------------
+tmpPqDir <- tempfile()
+pq_mhpo_db <- as_parquetMDB(mhpo_db, path=tmpPqDir, htmlModel=FALSE)
+
+## ----echo=FALSE---------------------------------------------------------------
+list.files(
+   path=file.path(tmpPqDir, "miniHPO"),
+   recursive=TRUE
+) %>% 
+   file.path("miniHPO", .) %>%
+   data.frame(pathString=.) %>% 
+   data.tree::as.Node() %>%
+   data.tree::ToDataFrameTree() %>%
+   pull(1) %>% 
+   cat(sep="\n")
+
+## -----------------------------------------------------------------------------
+dims(pq_mhpo_db)
+
+## ----results='hide'-----------------------------------------------------------
+pq_mhpo_db_2 <- read_fileMDB(file.path(tmpDir, "miniHPO")) %>% 
+   as_parquetMDB(path=tempfile(), htmlModel=FALSE)
+
 ## -----------------------------------------------------------------------------
 read_fileMDB(file.path(tmpDir, "miniHPO"))
 
@@ -231,6 +254,12 @@ file_chembl
 memo_clinvar <- as_memoMDB(file_clinvar)
 object.size(file_clinvar) %>% print(units="Kb")
 object.size(memo_clinvar) %>% print(units="Kb")
+
+## -----------------------------------------------------------------------------
+parquet_clinvar <- as_parquetMDB(
+   file_clinvar, path=tempfile(), htmlModel=FALSE
+)
+parquet_clinvar
 
 ## -----------------------------------------------------------------------------
 db_info(file_clinvar)
@@ -454,7 +483,7 @@ knitr::opts_chunk$set(eval=TRUE)
 # list_chMDB_users(k, "CHEMBL")
 
 ## ----eval=FALSE---------------------------------------------------------------
-# lc <- scan_fileMDBs("fileMDB_directory")
+# lc <- scan_MDBs("MDB_directory")
 # ## The commented line below allows the exploration of the data models in lc.
 # # explore_MDBs(lc)
 # for(r in toFeed){
@@ -462,6 +491,9 @@ knitr::opts_chunk$set(eval=TRUE)
 #    lr <- as_memoMDB(lc[[r]])
 #    cr <- as_chMDB(lr, k, overwrite=FALSE)
 # }
+# ## Check the consistency of a chMDB and repair an interrupted push
+# # check_chMDB(k, "CHEMBL")
+# # repair_chMDB(k, "CHEMBL", action="rollback")
 
 ## ----eval=FALSE---------------------------------------------------------------
 # empty_chMDB(k, "CHEMBL")
